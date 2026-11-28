@@ -14,7 +14,8 @@ export const GAME = {
   title: "Matek Űrkaland",
   settingsTitle: "⚙️ Szülői beállítások",
   storeKey: "matek_urkaland_v1", simKey: "matek_urkaland_sim", serviceWorker: "sw.js",
-  firebase: FIREBASE_CONFIG,
+  firebase: FIREBASE_CONFIG,      // közös learn-projekt (FIREBASE.md)
+  cloudApp: "matek",              // a játék saját ága a felhőben: families/{család}/apps/matek – ne változtasd meg
   // téma és szavak
   logo: "🚀", mascot: "🧑‍🚀",
   pointsIcon: "⛽", pointsName: "üzemanyag",
