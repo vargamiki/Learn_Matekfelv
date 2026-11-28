@@ -1,49 +1,42 @@
-# Felhős mentés beállítása (kb. 15 perc)
+# Felhős mentés – beállítás és biztonság
 
-Amíg ez nincs kész, az app **helyi módban** működik: minden adat csak abban a böngészőben van, ahol a gyerek gyakorol.
-A felhővel a szülő Google-fiókkal lép be, és minden eszközön ugyanaz az állás látszik. A másik szülő is beléphet.
+A Matek Űrkaland felhős mentése a **közös `learn` Firebase-projekten** fut (`learn-18d3f`, Realtime Database, Belgium / europe-west1), ugyanazon, mint a többi gyakorló játék. A projekt adatai a közös keretben vannak (`js/core/firebase-learn.js`), a [js/game/firebase-config.js](js/game/firebase-config.js) csak átveszi őket. A játék saját ága a felhőben `apps/matek` (a [js/game/config.js](js/game/config.js) `cloudApp` mezője – ezt nem szabad megváltoztatni). A helyi mentési kulcs `matek_urkaland_v1`.
 
-A felépítés ugyanaz, mint a Massalhangzok appnál, de **külön Firebase-projekt** kell, hogy a két app adatai ne keveredjenek.
+A szülő **Google-fiókkal** lép be, és minden eszközön ugyanaz az állás látszik. A család közös: ha egy másik gyakorlóban már létrehoztátok, itt elég belépni, és a játék magától megtalálja. Felhő nélkül (üres `apiKey`) az app **helyi módban** működik.
 
-## 1. Új Firebase-projekt
+## Adatszerkezet (Realtime Database)
 
-1. Nyisd meg a <https://console.firebase.google.com> oldalt, és válaszd az **Add project** (Projekt hozzáadása) lehetőséget.
-2. Név: pl. `matek-urkaland`. A Google Analytics nem kell, kikapcsolhatod.
+```
+memberOf/{e-mail}/{családkód}                       = true   ← közös: ebből tudja egy új eszköz vagy játék, melyik a családod
+families/{családkód}/members/{e-mail}               = true   ← közös: a szülők (a pont vesszőre cserélve, pl. anna,kiss@gmail,com)
+families/{családkód}/parent                         = {salt, hash}   ← közös szülői PIN (sózott hash)
+families/{családkód}/apps/matek/users/{játékos}      = {…}    ← a játékos adatai (csak a változott mezők mennek fel)
+families/{családkód}/apps/matek/logs/{játékos}/{idő} = {…}    ← hibanapló (a ⚙️ Hibák fül tölti le)
+families/{családkód}/apps/matek/settings             = {…}    ← a játék családi beállításai
+families/{családkód}/apps/matek/deleted/{játékos}    = {name, ts}     ← törlési jelölő
+families/{családkód}/apps/matek/devices/{eszköz}     = {…}    ← eszközök: név, utoljára látva, ki játszhat rajta, forgalom
+```
 
-## 2. Webalkalmazás regisztrálása
+## Átköltözés a régi `matek-urkaland` projektből
 
-1. A projekt kezdőlapján kattints a **`</>`** (Web) ikonra.
-2. Név: `Matek Űrkaland`. A „Firebase Hosting” jelölőnégyzet maradjon üresen, mert GitHub Pages-en fog futni.
-3. A megjelenő `firebaseConfig` értékeit másold be a [js/game/firebase-config.js](js/game/firebase-config.js) fájlba (apiKey, authDomain, projectId stb.).
+1. A régi projektből biztonsági mentés: *Realtime Database → Data → ⋮ → Export JSON*.
+2. Az új változat megnyitása után a legfrissebb eszközön: **☁️ → Belépés Google-lel**. Ha a család még nincs meg a learn-projektben (ez az első játék), **Család létrehozása**, majd *Másik szülő hozzáadása*. Ha már megvan, a játék magától átveszi.
+3. A helyben tárolt eredmények feltöltődnek a játék saját ágára. A többi eszközön elég egyszer belépni; az ottani helyi adatot az app összefésüli (a frissebb nyer).
+4. Az eszközlista és a havi forgalom újraindul. A régi projektet néhány hét múlva törölni lehet (*Project settings → Delete project*).
 
-## 3. Google-belépés bekapcsolása
+## A learn-projekt beállításai (ha újra kellene létrehozni)
 
-1. **Build → Authentication → Get started**.
-2. **Sign-in method → Google → Enable**. Add meg a támogatási e-mail-címet, majd mentsd.
-3. **Settings → Authorized domains → Add domain**: `mikiimiiki.github.io`. A `localhost` alapból szerepel a listában.
-
-## 4. Adatbázis
-
-1. **Build → Realtime Database → Create database**.
-2. Helyszín: **Belgium (europe-west1)**.
-3. Indulj **locked mode**-ban.
-4. Másold ki az adatbázis címét (pl. `https://matek-urkaland-default-rtdb.europe-west1.firebasedatabase.app`), és írd be a `databaseURL` mezőbe a `js/game/firebase-config.js` fájlban.
-5. **Rules** fül: töröld a meglévő szabályokat, másold be a [database.rules.json](database.rules.json) tartalmát, majd kattints a **Publish** gombra.
-
-## 5. Feltöltés és első belépés
-
-1. Töltsd fel a módosított `js/game/firebase-config.js` fájlt a GitHub-repóba.
-2. Nyisd meg az appot, majd **☁️ → Belépés Google-lel → Család létrehozása**. Az ezen az eszközön lévő eredmények ekkor feltöltődnek.
-3. **☁️ → Másik szülő hozzáadása**: írd be a másik szülő Google-fiókjának e-mail-címét. Ő belépés után ugyanazt a családot látja.
-4. A többi eszközön (pl. a gyerek laptopján) elég egyszer belépni a szülő fiókjával.
+1. <https://console.firebase.google.com> → *Add project*, Google Analytics nélkül. Webalkalmazás a **`</>`** ikonnal (Hosting nélkül); a `firebaseConfig` a keret `js/core/firebase-learn.js` fájljába kerül.
+2. *Authentication → Sign-in method → Google → Enable*, majd *Settings → Authorized domains*: `vargamiki.github.io`.
+3. *Realtime Database → Create database*, **Belgium (europe-west1)**, **locked mode**; a *Rules* fülön a [database.rules.json](database.rules.json) tartalma, *Publish*.
 
 ## Biztonság
 
-- A család adatait csak a családhoz hozzáadott, ellenőrzött e-mail-című Google-fiókok olvashatják és írhatják.
+- A család adatait csak a családhoz hozzáadott, **ellenőrzött e-mail-című** Google-fiókok olvashatják és írhatják (`database.rules.json`, a keretből jön). A családkód önmagában nem ad hozzáférést.
 - A gyereknek nincs saját fiókja; csak a nevét, az avatarját és a gyakorlási eredményeit tároljuk.
 - A szülői PIN-t nem tároljuk, csak a sózott hash-ét (PBKDF2).
 - Az `apiKey` nem titkos, nyugodtan lehet a nyilvános repóban. A védelmet az adatbázis szabályai adják.
 
 ## Költség
 
-A Spark (ingyenes) csomag egy család használatához bőven elég, bankkártyát nem kell megadni.
+A Spark (ingyenes) csomag egy családnak az összes gyakorlóval együtt is bőven elég (1 GB tárhely, havi 10 GB letöltés, 100 egyidejű kapcsolat). A forgalmat a ⚙️ → ☁️ Felhő fül mutatja.
