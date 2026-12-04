@@ -3,7 +3,8 @@
 // ugyanis már kimondja az eredményt (pl. „9 dm ×10 → 90 cm”), ezért a súgóban a válasz helyére „?” kerül
 // („9 dm ×10 → ? cm”). A hibás válasz utáni teljes magyarázat a kitakarás nélküli lépéseket mutatja.
 // Csak a szöveget érinti (a HTML-címkéket és az SVG-attribútumokat nem), és csak akkor takar,
-// ha a válasz nem szerepel már a feladat szövegében (ott nem árul el semmit).
+// ha a válasz nem szerepel már a feladat szövegében (ott nem árul el semmit). Ha a szám ott más szerepben
+// áll (16 000 g = ? kg → 16 kg), a mértékegységgel együtt álló előfordulást akkor is takarja.
 import { plain } from "./util.js";
 
 const W = "0-9A-Za-zÁÉÍÓÖŐÚÜŰáéíóöőúüű";                       // „szó” karakterek: ezek nem lehetnek a találat mellett
@@ -31,7 +32,10 @@ const re = (pats, flags) => new RegExp(`(^|[^${W}])(?:${pats.join("|")})(?![${W}
 // A lépés HTML-jében a válasz minden előfordulását „?”-re cseréli (csak a szövegrészekben)
 export function maskAnswer(html, A, question = "", { svg = true } = {}) {
   const q = plain(question);
-  const pats = answerPatterns(A).filter(p => !re([p], "").test(q));
+  const unit = A && A.kind === "num" && A.unit ? `(?=${SEP}${reEsc(A.unit)}(?![${W}]))` : null;
+  const pats = answerPatterns(A)
+    .map(p => !re([p], "").test(q) ? p : unit && !re([p + unit], "").test(q) ? p + unit : null)
+    .filter(Boolean);
   if (!pats.length) return html;
   const R = re(pats, "g");
   let inSvg = 0; // svg: false → az ábrákon (pl. sorszámozott minták címkéi) nem takarunk

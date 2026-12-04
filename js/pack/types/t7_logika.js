@@ -42,6 +42,8 @@ function sorrend(rng, lvl) {
     else if (qk === "which") { const free = names.filter(a => !told.some(c => c.who === a)); if (!free.length) continue; const a = rng.pick(free); q = C.which(a); options = names.map((_, i) => `${i + 1}.`); value = pos(a); }
     else { const k = rng.int(0, n - 2), a = sol[k]; q = C.after(a); options = names.slice(); value = options.indexOf(sol[k + 1]); }
     const orderPic = (() => { let b = ""; sol.forEach((p, i) => { b += circle(40 + i * 100, 30, 22, { fill: "var(--pri-soft)", stroke: "var(--pri)", sw: 2 }) + txt(40 + i * 100, 36, String(i + 1), { size: 16, w: 900 }) + txt(40 + i * 100, 74, p, { size: 15, w: 800 }); if (i < n - 1) b += line(64 + i * 100, 30, 116 + i * 100, 30, { stroke: "var(--line)", sw: 2 }); }); return svg(n * 100 - 10, 86, b); })();
+    // a súgó üres helyeket mutat: a nevekkel kitöltött ábra maga volna a megoldás
+    const emptyPic = (() => { let b = ""; sol.forEach((_, i) => { b += circle(40 + i * 100, 30, 22, { fill: "var(--pri-soft)", stroke: "var(--pri)", sw: 2 }) + txt(40 + i * 100, 36, String(i + 1), { size: 16, w: 900 }); }); return svg(n * 100 - 20, 60, b); })();
     return {
       sub: "sorrend",
       q: `${C.intro(names)} Ezt tudjuk:<ul class="conds">${clues.map(c => `<li>${c.t}</li>`).join("")}</ul><p><b>${q}</b></p>`,
@@ -51,6 +53,12 @@ function sorrend(rng, lvl) {
         `Írjuk fel sorban, és ellenőrizzük mindegyik állítást ezzel a sorrenddel:` + orderPic,
         clues.map(c => `✅ ${c.t}`).join("<br>") + `<br><span class="soft">Minden állítás teljesül – és más sorrend nem jó.</span>`,
         `A válasz: <b class="big">${options[value]}</b>`,
+      ],
+      // saját súgólépések (az utolsó elem nem jelenik meg): a megoldás nélkül
+      help: [
+        `Ennyi helyet kell betölteni, balról kezdve:` + emptyPic,
+        `Írd be a neveket úgy, hogy mindegyik állítás igaz legyen. Ezeket ellenőrizd sorban:<br>` + clues.map(c => `☐ ${c.t}`).join("<br>"),
+        "",
       ],
       why: () => null,
     };

@@ -286,6 +286,7 @@ function csere(rng, lvl) {
   const r = rng.int(2, 4), a = rng.int(2, 5), b = a * r; // a db A = b db B → 1 A = r B
   if (lvl === 1 || (lvl === 2 && rng.chance(0.5))) {
     const m = rng.int(2, 10) * r * (lvl === 1 ? 1 : 2);
+    if (m === b) return csere(rng, lvl); // különben a kérdés a megadott adatot kérdezné vissza
     return {
       sub: "csere", q: `A vásáron <b>${a} ${A.ert} ${b} ${B.t}</b> adnak.<p><b>Hány ${A.ert} adnak ${m} ${B.t}?</b></p>`,
       ans: { kind: "num", value: m / r, unit: A.n },

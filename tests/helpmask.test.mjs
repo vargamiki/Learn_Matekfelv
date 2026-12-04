@@ -13,7 +13,7 @@ const W = "0-9a-záéíóöőúüű", esc = s => s.replace(/[.*+?^${}()|[\]\\]/g
 const norm = s => plain(String(s)).replace(/ /g, " ").replace(/\s+/g, " ").toLowerCase();
 const has = (text, f) => new RegExp(`(^|[^${W}])${esc(norm(f))}($|[^${W}])`, "i").test(norm(text));
 function forms(A) {
-  if (A.kind === "num") { const v = A.value, f = [String(v)]; if (v >= 1000) f.push(String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); return f; }
+  if (A.kind === "num") { const v = A.value, f = [String(v)]; if (v >= 1000) f.push(String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); if (A.unit) f.push(...f.map(x => `${x} ${A.unit}`)); return f; }
   if (A.kind === "time") return [`${Math.floor(A.value / 60)}:${String(A.value % 60).padStart(2, "0")}`];
   if (A.kind === "choice") return [String(A.options[A.value])];
   return [];
@@ -25,6 +25,27 @@ ok(maskAnswer("8 hét → 80 640 perc", { kind: "num", value: 80640 }, "8 hét =
 ok(maskAnswer('<text x="680">680</text> és 1680', { kind: "num", value: 680 }, "") === '<text x="680">?</text> és 1680', "kitakarás: a HTML-attribútum és a hosszabb szám marad");
 ok(maskAnswer("A 618 a 610 és a 620 között van.", { kind: "num", value: 618 }, "Melyik a 618 szomszédja?") === "A 618 a 610 és a 620 között van.", "kitakarás: ha a feladat szövegében is ott van, nem takar");
 ok(maskAnswer("15:05 → 15:20", { kind: "time", value: 920 }, "Mikor érkezett?") === "15:05 → ?", "kitakarás: időpont");
+
+// a szám a kérdésben más szerepben is szerepel: a mértékegységgel együtt álló végeredményt akkor is takarni kell
+ok(maskAnswer("16 000 g :10 → 1600 dkg → <b>16 kg</b>", { kind: "num", value: 16, unit: "kg" }, "Váltsd át! 16 000 g = ? kg") === "16 000 g :10 → 1600 dkg → <b>? kg</b>", "kitakarás: a kérdésben is szereplő szám a mértékegységével");
+ok(maskAnswer("15:30 → 15:45: <b>15 perc</b>", { kind: "num", value: 15, unit: "perc" }, "15 óra 30 perckor kezdte, 15 óra 45 perckor végzett. Hány percig?") === "15:30 → 15:45: <b>? perc</b>", "kitakarás: eltelt idő, ha a szám óraként a kérdésben van");
+
+// a sorrend-feladat súgója nem rajzolhatja ki a megoldást, a csere nem kérdezheti vissza a megadott adatot
+{
+  const T7 = TYPES.find(T => T.id === "T7"), T10 = TYPES.find(T => T.id === "T10");
+  let drawn = 0, echoed = 0;
+  for (let i = 0; i < 600; i++) {
+    const lvl = 1 + (i % 3);
+    const o = makeTask(T7, "sorrend", lvl, makeRng(i * 7919 + 5));
+    const hs = helpSteps(o.steps, o.ans, o.q, "T7.sorrend", o.help);
+    if (!hs.length || /<text[^>]*>\p{Lu}\p{Ll}+<\/text>/u.test(hs.join(""))) drawn++;
+    const c = makeTask(T10, "csere", lvl, makeRng(i * 7919 + 11));
+    const x = plain(c.q).match(/(\d+) \p{L}+ért (\d+) \p{L}+ adnak\..*adnak (\d+) /u);
+    if (x && x[2] === x[3]) echoed++;
+  }
+  ok(!drawn, `sorrend: a súgóban nincs nevekkel kitöltött ábra (${drawn} hibás)`);
+  ok(!echoed, `csere: nem a megadott adatot kérdezi vissza (${echoed} hibás)`);
+}
 
 // minden altípus és szint
 // ahol mindkét jelölt szándékosan látszik (a döntés – fel vagy le – a feladat lényege)
@@ -42,7 +63,9 @@ for (const T of TYPES) for (const S of T.subs) for (let lvl = 1; lvl <= 3; lvl++
     if (hs.length >= t.steps.length) { bad.push(`${T.id}.${S.id}.L${lvl}: a súgó az utolsó lépést is mutatná`); break; }
     // mintás feladatok (T8): az ábra sorszámai csak véletlenül egyeznek a válasszal, azokat nem nézzük
     const vis = (hs.length ? hs : [t.hint]).join(" ").replace(/^T8\./.test(key) ? /<svg[\s\S]*?<\/svg>/g : /$^/, " ");
-    const hit = BOTH_SHOWN.has(key) ? null : forms(t.ans).find(f => has(vis, f) && !has(q, f));
+    // „16 kg” alakot ábrák nélkül nézünk: két szomszédos ábrafelirat (×10, cm) nem kiírt eredmény
+    const text = vis.replace(/<svg[\s\S]*?<\/svg>/g, " ");
+    const hit = BOTH_SHOWN.has(key) ? null : forms(t.ans).find(f => has(t.ans.unit && f.endsWith(" " + t.ans.unit) ? text : vis, f) && !has(q, f));
     checked++;
     if (NO_HL[key] && NO_HL[key].test(hs.join(""))) { bad.push(`${key}.L${lvl}: a súgó ábráján ki van emelve a válasz`); break; }
     if (BOTH_SHOWN.has(key) && /\?/.test(plain(hs[0] || ""))) { bad.push(`${key}.L${lvl}: a kitakarás „?”-lel árulja el, melyik a válasz`); break; }
