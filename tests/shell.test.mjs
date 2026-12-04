@@ -76,7 +76,7 @@ const D = k => keyToDay(k), P = { goalTasks: 10, goalMin: 15, bigGoal: 30 };
   const FORBID = /bolyg|⛽|planet|Matek|matek|üzemanyag|"T\d+"|types\/|\.\.\/pack\/|\.\.\/game\//;
   const bad = [];
   ["js/core", "js/shell"].forEach(dir => readdirSync(new URL("../" + dir, import.meta.url)).filter(f => f.endsWith(".js")).forEach(f => {
-    readFileSync(new URL(`../${dir}/${f}`, import.meta.url), "utf8").split("\n").forEach((line, i) => {
+    readFileSync(new URL(`../${dir}/${f}`, import.meta.url), "utf8").split(/\r?\n/).forEach((line, i) => {
       const code = line.replace(/\/\/.*$/, "");
       if (FORBID.test(code)) bad.push(`${dir}/${f}:${i + 1}: ${line.trim().slice(0, 80)}`);
     });
