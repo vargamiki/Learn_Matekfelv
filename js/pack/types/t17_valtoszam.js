@@ -43,24 +43,33 @@ function stairs(fam, idxs) {
   return svg(W + 40, H, body);
 }
 
-// --- 1. szint: váltószám felidézése (1 m = ? cm) ---
+// --- 1. szint: váltószám felidézése (1 m = ? cm, vagy fordítva: 100 cm = ? m) ---
+// Minden lefelé vezető egységpár szerepel (nem csak a szomszédosak), mindkét kérdésformával: így sok különböző feladat van.
+const LEPES = ["", "egy", "két", "három", "négy"];
 function szorzo(rng) {
   const pairs = [];
-  for (const fam of Object.keys(FAM)) for (let i = 0; i < FAM[fam].length - 1; i++) pairs.push([fam, i]);
-  const [fam, i] = rng.pick(pairs);
-  const big = FAM[fam][i], small = FAM[fam][i + 1], r = big[1] / small[1];
+  for (const fam of Object.keys(FAM)) {
+    const us = FAM[fam];
+    for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) if (us[i][1] / us[j][1] <= LIMIT && (fam !== "ido" || j === i + 1)) pairs.push([fam, i, j]);
+  }
+  const [fam, i, j] = rng.pick(pairs);
+  const big = FAM[fam][i], small = FAM[fam][j], r = big[1] / small[1], d = LEPES[j - i];
+  const back = rng.chance(0.4); // fordított forma: 100 cm = ? m
+  const ask = `Hány ${small[0]} van egy ${BAN[big[0]]}?`;
+  const dirText = back ? `${d} lépcsőfokot lépsz felfelé (nagyobb egységre), ezért osztani kell.` : `${d} lépcsőfokot lépsz lefelé (kisebb egységre), ezért szorozni kell.`;
   return {
     sub: "szorzo",
-    q: `Mennyi a váltószám?<div class="qbig">1 ${big[0]} = ? ${small[0]}</div>`,
-    ans: { kind: "num", value: r, unit: small[0] },
-    hint: `Hány ${small[0]} van egy ${BAN[big[0]]}? Egy lépcsőfokot lépsz lefelé, ezért szorozni kell.`,
-    help: [`Hány ${small[0]} van egy ${BAN[big[0]]}? Egy lépcsőfokot lépsz lefelé (kisebb egységre), ezért szorozni kell.`, "megoldás"],
+    q: back ? `Váltsd át!<div class="qbig">${fmt(r)} ${small[0]} = ? ${big[0]}</div>` : `Mennyi a váltószám?<div class="qbig">1 ${big[0]} = ? ${small[0]}</div>`,
+    ans: back ? { kind: "num", value: 1, unit: big[0] } : { kind: "num", value: r, unit: small[0] },
+    hint: `${ask} ${dirText.charAt(0).toUpperCase()}${dirText.slice(1)}`,
+    help: [`${ask} ${dirText.charAt(0).toUpperCase()}${dirText.slice(1)}`, "megoldás"],
     steps: [
-      `Nézzük a mértékegység-lépcsőt!` + stairs(fam, [i, i + 1]),
-      `Egy lépcsőfokot lépünk lefelé: ${big[0]} → ${small[0]}.`,
-      `1 ${big[0]} = <b class="big">${fmt(r)} ${small[0]}</b>`,
+      `Nézzük a mértékegység-lépcsőt!` + stairs(fam, [i, j]),
+      `${back ? `${d.charAt(0).toUpperCase()}${d.slice(1)} lépcsőfokot lépünk felfelé: ${small[0]} → ${big[0]}` : `${d.charAt(0).toUpperCase()}${d.slice(1)} lépcsőfokot lépünk lefelé: ${big[0]} → ${small[0]}`}.`,
+      `1 ${big[0]} = ${back ? `${fmt(r)} ${small[0]}, ezért ${fmt(r)} ${small[0]} = ` : ""}<b class="big">${back ? `1 ${big[0]}` : `${fmt(r)} ${small[0]}`}</b>`,
     ],
     why: v => {
+      if (back) { if (v === r) return "Itt nagyobb egységre váltasz, ezért osztani kell: hány nagyobb egység jön ki?"; return null; }
       if (v === 1) return "A mértékegység megváltozik, ezért a számnak is változnia kell!";
       if (fam === "ido" && v === 100) return "Vigyázz: ez az időegység nem tízes váltószámú!";
       if (v === r * 10 || v * 10 === r) return "Egy nullával elszámoltad – nézd meg újra a lépcsőt!";

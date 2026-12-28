@@ -30,7 +30,7 @@ for (let lvl = 1; lvl <= 3; lvl++) {
   if (lvl > 1 && (subs.length !== 1 || subs[0] !== "ketfele")) bad.push(lvl + ". szint nem csak ketfele: " + subs);
   for (let i = 0; i < N; i++) {
     const t = makeTask(T17, subs[0], lvl, makeRng(i * 7919 + lvl * 104729 + 3)), A = t.ans; n++;
-    if (lvl === 1) { if (A.kind !== "num" || !(A.value >= 2)) bad.push("szorzo: " + JSON.stringify(A)); continue; }
+    if (lvl === 1) { if (A.kind !== "num" || !(A.value >= 1)) bad.push("szorzo: " + JSON.stringify(A)); continue; }
     if (A.kind !== "pair" || A.value.length !== 2 || A.units[0] === A.units[1]) { bad.push("ketfele alak: " + JSON.stringify(A)); continue; }
     const m = plain(t.q).match(/Váltsd át! ([\d  ]+) (\S+) = \? (\S+) = \? (\S+)/);
     if (!m) { bad.push("kérdés alakja: " + plain(t.q)); continue; }
@@ -48,6 +48,8 @@ for (let lvl = 1; lvl <= 3; lvl++) {
   }
 }
 ok(!bad.length, `${n} feladat rendben` + (bad.length ? ":\n  " + [...new Set(bad)].slice(0, 8).join("\n  ") : ""));
+const Q1 = new Set(Array.from({ length: 400 }, (_, i) => plain(makeTask(T17, "szorzo", 1, makeRng(i + 1)).q)));
+ok(Q1.size >= 30, "az 1. szinten sok különböző feladat van (" + Q1.size + " különböző 400-ból)");
 ok(["fel+fel", "fel+le", "le+le"].every(s => SHAPES.has(s)), "a 3. szinten mindhárom irányforma előfordul: " + [...SHAPES].join(", "));
 
 // 3) ellenőrzés
