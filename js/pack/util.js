@@ -15,6 +15,8 @@ export const digitSum = n => digits(n).reduce((a, b) => a + b, 0);
 export const digitProd = n => digits(n).reduce((a, b) => a * b, 1);
 export const roundTo = (n, p) => Math.floor((n + p / 2) / p) * p; // 5-ös számjegytől felfelé
 export const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+// Idő-átváltásnál csak fejben is kezelhető szám jöhet: legfeljebb 200, vagy a perc 60-nal osztható (600-ig), vagy egész napok percben (1440, 2880, … 10080)
+export const niceTime = n => n <= 200 || (n % 1440 === 0 && n <= 10080) || (n <= 600 && n % 60 === 0);
 // Felsorolás: "a, b és c"
 export const list = xs => xs.length < 2 ? (xs[0] ?? "") : xs.slice(0, -1).join(", ") + " és " + xs[xs.length - 1];
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

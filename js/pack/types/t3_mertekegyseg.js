@@ -1,7 +1,7 @@
 // ===== T3 – Mértékegységek =====
 // Átváltás (hossz, tömeg, űrtartalom, idő), vegyes alak, pótlás, mértékegység becslése.
 import { aAz } from "../../core/dom.js";
-import { fmt, svg, txt, rect, arrowDefs, article } from "../util.js";
+import { fmt, svg, txt, rect, arrowDefs, article, niceTime } from "../util.js";
 
 // Mértékegység-családok: a lépcső fentről lefelé (nagyobbtól a kisebbig), alapegységben kifejezve
 const FAM = {
@@ -83,6 +83,7 @@ function convert(fam, rng, lvl) {
     }
     const ans = val * F / T;
     if (!Number.isInteger(ans) || ans > 100000 || val > 100000) continue;
+    if (fam === "ido" && !(niceTime(val) && niceTime(ans))) continue; // 504 óra helyett 48 óra, 168 óra
     const mult = F > T;
     return {
       sub: fam,

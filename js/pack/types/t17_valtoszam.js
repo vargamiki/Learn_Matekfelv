@@ -1,7 +1,7 @@
 // ===== T17 – Váltószámok =====
 // 1. szint: egy váltószám felidézése (1 m = ? cm). 2–3. szint: egy érték két másik egységben (100 cm = ? mm = ? m).
 // A T3-tól (Mértékegységek) független: saját egységtábla, csak a felvételi lapokon előfordulő egységekkel.
-import { fmt, svg, txt, rect, arrowDefs } from "../util.js";
+import { fmt, svg, txt, rect, arrowDefs, niceTime } from "../util.js";
 
 // Lépcső fentről lefelé (nagyobbtól a kisebbig), a család legkisebb egységében kifejezve
 const FAM = {
@@ -95,6 +95,7 @@ function ketfele(rng, lvl) {
     const value = step * rng.int(1, kMax);
     const ans = targets.map(x => value * F / x.T);
     if (value > LIMIT || ans.some(a => !Number.isInteger(a) || a > LIMIT)) continue;
+    if (fam === "ido" && ![value, ...ans].every(niceTime)) continue; // 504 óra helyett 48 óra, 168 óra
     const from = us[i0][0], units = targets.map(x => x.u);
     const q = `Váltsd át!<div class="qbig">${fmt(value)} ${from} = ? ${units[0]} = ? ${units[1]}</div>`;
     const mult = targets.map(x => F > x.T);
