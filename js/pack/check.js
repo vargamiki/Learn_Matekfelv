@@ -24,6 +24,11 @@ export function checkAnswer(ans, input) {
       return { ok: ((input - ans.value) % m + m) % m === 0 };
     }
     case "choice": return { ok: input === ans.value };
+    case "pair": {
+      if (!Array.isArray(input) || input.length !== ans.value.length) return { ok: false };
+      const parts = ans.value.map((v, i) => input[i] === v);
+      return { ok: parts.every(Boolean), parts };
+    }
     case "combos": {
       const inp = [...new Set((input || []).map(s => comboKey(ans, s)))];
       const good = inp.filter(x => ans.value.includes(x)).length;
@@ -46,6 +51,7 @@ export function answerText(ans, input) {
     case "num": return String(input) + (ans.unit ? " " + ans.unit : "");
     case "time": { const m = ((input % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; }
     case "choice": return ans.options[input] ?? "–";
+    case "pair": return Array.isArray(input) ? input.map((v, i) => `${v} ${ans.units[i]}`).join(", ") : "–";
     case "pick": return input.map(i => ans.options[i]).join(", ") || "–";
     case "numset": return input.join(", ") || "–";
     case "combos": return (Array.isArray(input) ? input : []).map(s => (Array.isArray(s) ? s : String(s).split("-")).join(" ")).join(", ") || "–";

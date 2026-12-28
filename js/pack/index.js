@@ -61,7 +61,8 @@ export const PACK = {
       render: (box, io) => renderAnswer(A, box, io),
       check(v) {
         const r = checkAnswer(A, v);
-        const feedback = multi && !r.ok ? `<p>${r.good ? `${r.good} jót már megtaláltál. ` : ""}${r.missing ? `Még hiányzik ${r.missing}. ` : ""}${r.extra ? `${r.extra} olyan is van köztük, ami nem jó – a felvételin ezért pontlevonás jár!` : ""}</p>` : "";
+        const half = A.kind === "pair" && !r.ok && r.parts && r.parts.some(Boolean) ? `<p>Az egyik szám már jó (${A.units[r.parts.indexOf(true)]}), a másikat nézd meg újra!</p>` : "";
+        const feedback = half || (multi && !r.ok ? `<p>${r.good ? `${r.good} jót már megtaláltál. ` : ""}${r.missing ? `Még hiányzik ${r.missing}. ` : ""}${r.extra ? `${r.extra} olyan is van köztük, ami nem jó – a felvételin ezért pontlevonás jár!` : ""}</p>` : "");
         return { ok: r.ok, feedback };
       },
       hint: t.hint, steps: t.steps,

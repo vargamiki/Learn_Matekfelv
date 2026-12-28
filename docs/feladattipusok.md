@@ -27,6 +27,8 @@ Jelölés a példáknál: `2024/1 #6` = 2024. évi 1. feladatlap 6. feladata.
 | T15 | Halmazábra (Venn) | 2 | 2 | 0 | ⭐⭐ közepes |
 | T16 | Rejtett számok (betűs összeadás, alakzatok értéke) | 2 | 2 | 0 | ⭐⭐ közepes |
 
+**T17 – Váltószámok** (nem a feladatlapokból származik, a T3 gyakorlását segíti: váltószám-felidézés és egy érték két egységben; a fenti 110 nem tartalmazza).
+
 Ellenőrzés: 14+12+10+10+9+8+8+8+7+5+5+4+4+2+2+2 = **110** ✔
 
 ## Típusonként: példák és a magyarázat ötlete

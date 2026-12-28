@@ -24,6 +24,7 @@ export function answerPatterns(A) {
   if (!A) return [];
   if (A.kind === "num") return [numPattern(A.value)];
   if (A.kind === "time") { const h = Math.floor(A.value / 60), m = A.value % 60; return [`${h}:${String(m).padStart(2, "0")}`]; }
+  if (A.kind === "pair") return A.value.map(numPattern);
   if (A.kind === "choice") { const o = String(A.options[A.value]); return [...new Set([reEsc(o), reEsc(htmlEsc(o))])]; }
   return []; // több elemű válasz (pick / numset / combos): nem egyetlen szöveg
 }

@@ -1,6 +1,6 @@
 // ===== Service worker: offline működés =====
 // Az app fájljait gyorsítótárba tesszük; frissítéskor a VERSION-t növeld, hogy az új változat betöltődjön.
-const VERSION = "urkaland-v48";
+const VERSION = "urkaland-v49";
 const SHELL = [
   "./", "index.html", "css/style.css", "manifest.webmanifest", "icon.svg",
   "js/core/pack-contract.js",
@@ -61,6 +61,7 @@ const SHELL = [
   "js/pack/types/t10_szoveges.js",
   "js/pack/types/t11_kockak.js",
   "js/pack/types/t12_sikidomok.js",
+  "js/pack/types/t17_valtoszam.js",
   "js/pack/types/t13_szabaly.js",
   "js/pack/types/t14_lehetseges.js",
   "js/pack/types/t15_halmaz.js",

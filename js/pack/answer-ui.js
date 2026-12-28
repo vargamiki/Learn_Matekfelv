@@ -55,6 +55,19 @@ export function renderAnswer(A, box, io) {
     ui.inputs = [h, m]; ui.empty = "Írd be az órát és a percet!";
     ui.showCorrect = () => { h.value = Math.floor(A.value / 60); m.value = String(A.value % 60).padStart(2, "0"); [h, m].forEach(i => { i.classList.remove("wrong"); i.classList.add("right"); }); };
     io.focus?.(h);
+  } else if (A.kind === "pair") {
+    // egy érték két egységben: két számmező, mellettük az egység (a sorrend a feladat szövegéé)
+    const row = el("div", "ans-row"), ins = A.units.map(() => numInput("short"));
+    ins.forEach((i, k) => { i.maxLength = 6; row.append(i, el("span", "unit", A.units[k])); });
+    box.append(row, numpad());
+    ins[0].addEventListener("input", () => { if (ins[0].value.length >= 6) ins[1].focus(); });
+    ins.forEach((i, k) => i.addEventListener("keydown", e => { if (e.key === "Enter") { if (k === 0 && i.value.trim() && !ins[1].value.trim()) { e.preventDefault(); ins[1].focus(); } else enter(e); } }));
+    ui.read = () => { const v = ins.map(i => parseNum(i.value)); return v.some(x => x == null) ? null : v; };
+    ui.inputs = ins; ui.empty = "Írd be mindkét számot!";
+    // csak a hibás mezőt jelöli: a másik, ha jó, megmarad
+    ui.markWrong = () => ins.forEach((i, k) => { i.classList.remove("wrong"); if (parseNum(i.value) !== A.value[k]) { void i.offsetWidth; i.classList.add("wrong"); } });
+    ui.showCorrect = () => { ins.forEach((i, k) => { i.value = A.value[k]; i.classList.remove("wrong"); i.classList.add("right"); }); };
+    io.focus?.(ins[0]);
   } else if (A.kind === "pick") {
     const o = el("div", "opts"); let sel = [];
     A.options.forEach((txt, k) => { const b = btn("opt", esc(txt), () => { if (!io.answering()) return; b.classList.toggle("sel"); sel = b.classList.contains("sel") ? [...sel, k] : sel.filter(x => x !== k); }); o.append(b); });

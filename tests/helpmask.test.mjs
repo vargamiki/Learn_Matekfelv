@@ -25,6 +25,7 @@ ok(maskAnswer("8 hét → 80 640 perc", { kind: "num", value: 80640 }, "8 hét =
 ok(maskAnswer('<text x="680">680</text> és 1680', { kind: "num", value: 680 }, "") === '<text x="680">?</text> és 1680', "kitakarás: a HTML-attribútum és a hosszabb szám marad");
 ok(maskAnswer("A 618 a 610 és a 620 között van.", { kind: "num", value: 618 }, "Melyik a 618 szomszédja?") === "A 618 a 610 és a 620 között van.", "kitakarás: ha a feladat szövegében is ott van, nem takar");
 ok(maskAnswer("15:05 → 15:20", { kind: "time", value: 920 }, "Mikor érkezett?") === "15:05 → ?", "kitakarás: időpont");
+ok(maskAnswer("100 cm → <b>1000 mm</b>, <b>1 m</b>", { kind: "pair", value: [1000, 1], units: ["mm", "m"] }, "Váltsd át! 100 cm = ? mm = ? m") === "100 cm → <b>? mm</b>, <b>? m</b>", "kitakarás: a pair mindkét száma");
 
 // a szám a kérdésben más szerepben is szerepel: a mértékegységgel együtt álló végeredményt akkor is takarni kell
 ok(maskAnswer("16 000 g :10 → 1600 dkg → <b>16 kg</b>", { kind: "num", value: 16, unit: "kg" }, "Váltsd át! 16 000 g = ? kg") === "16 000 g :10 → 1600 dkg → <b>? kg</b>", "kitakarás: a kérdésben is szereplő szám a mértékegységével");

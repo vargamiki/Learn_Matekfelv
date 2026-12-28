@@ -38,6 +38,9 @@ for (const T of TYPES) for (const S of T.subs) for (let lvl = 1; lvl <= 3; lvl++
       if (new Set(A.options).size !== A.options.length) fail(key, "ismétlődő opció", t);
     } else if (A.kind === "pick") {
       if (!A.value.length || A.value.some(v => v < 0 || v >= A.options.length)) fail(key, "rossz pick", t);
+    } else if (A.kind === "pair") {
+      if (A.value.length !== A.units.length || A.value.some(v => !Number.isInteger(v) || v < 0 || v > 100000)) fail(key, "rossz pair érték: " + A.value, t);
+      if (new Set(A.units).size !== A.units.length) fail(key, "ismétlődő egység a pair-ben", t);
     } else if (A.kind === "numset") {
       if (!A.value.length || new Set(A.value).size !== A.value.length) fail(key, "üres/ismétlődő megoldáshalmaz", t);
     } else if (A.kind === "combos") {
@@ -48,13 +51,13 @@ for (const T of TYPES) for (const S of T.subs) for (let lvl = 1; lvl <= 3; lvl++
       if (A.slots && A.value.some(v => v.split("-").some((x, i) => !A.slots[i].opts.includes(x)))) fail(key, "a helyes lehetőség nem rakható ki a gombokból", t);
     } else fail(key, "ismeretlen választípus " + A.kind, t);
     // A helyes válasz átmegy az ellenőrzőn
-    const correctInput = A.kind === "numset" || A.kind === "pick" ? A.value.slice().reverse()
+    const correctInput = A.kind === "pair" ? A.value.slice() : A.kind === "numset" || A.kind === "pick" ? A.value.slice().reverse()
       : A.kind === "combos" ? A.value.slice().reverse().map(v => (A.ordered ? v.split("-") : v.split("-").reverse())) : A.value;
     const r = checkAnswer(A, correctInput);
     if (!r.ok) fail(key, "a helyes válasz nem megy át az ellenőrzőn", t);
     // A hibaelemző nem dobhat hibát rossz válaszra
     try {
-      const wrong = A.kind === "num" ? A.value + 10 : A.kind === "time" ? A.value + 60 : A.kind === "choice" ? (A.value + 1) % A.options.length : A.kind === "pick" ? [0] : A.kind === "combos" ? [["X", "Y"], A.value[0].split("-")] : [100, 999];
+      const wrong = A.kind === "num" ? A.value + 10 : A.kind === "time" ? A.value + 60 : A.kind === "choice" ? (A.value + 1) % A.options.length : A.kind === "pick" ? [0] : A.kind === "pair" ? [A.value[0] + 10, A.value[1]] : A.kind === "combos" ? [["X", "Y"], A.value[0].split("-")] : [100, 999];
       if (t.why) { const w = t.why(wrong); if (w != null && typeof w !== "string") fail(key, "why nem szöveg", t); }
     } catch (e) { fail(key, "why kivétel: " + e.message, t); }
   }
