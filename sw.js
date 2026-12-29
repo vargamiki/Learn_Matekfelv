@@ -1,6 +1,6 @@
 // ===== Service worker: offline működés =====
 // Az app fájljait gyorsítótárba tesszük; frissítéskor a VERSION-t növeld, hogy az új változat betöltődjön.
-const VERSION = "urkaland-v51";
+const VERSION = "urkaland-v52";
 const SHELL = [
   "./", "index.html", "css/style.css", "manifest.webmanifest", "icon.svg",
   "js/core/pack-contract.js",
@@ -18,6 +18,7 @@ const SHELL = [
   "js/core/badges.js",
   "js/core/charts.js",
   "js/core/cloud.js",
+  "js/core/profiles.js",
   "js/core/firebase-learn.js",
   "js/core/cosmetics.js",
   "js/core/dailygoal.js",
@@ -89,6 +90,7 @@ const SHELL = [
   "js/shell/weekly-ui.js",
   "js/shell/voice-ui.js",
   "js/shell/players.js",
+  "js/shell/profile-sync.js",
   "js/shell/settings-defs.js",
   "js/shell/user.js",
 ];
