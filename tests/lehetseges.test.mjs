@@ -79,6 +79,7 @@ assert.ok(cells.every((c, i) => c.disabled && c.classList.contains("right") === 
 
 // a hibás mezőnek van stílusa, és az app betölti (offline is)
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
-assert.match(read("css/pack.css"), /\.xcell\.wrong \{[^}]*var\(--badbg\)[^}]*var\(--bad\)/);
+assert.match(read("css/style.css"), /\.xcell\.wrong \{[^}]*var\(--badbg\)[^}]*var\(--bad\)/);
 assert.ok(read("index.html").includes("css/pack.css") && read("sw.js").includes('"css/pack.css"'));
+assert.ok(read("sw.js").includes('"js/core/table-ui.js"'));
 console.log("lehetseges.test: rendben");
