@@ -68,6 +68,28 @@ export function renderAnswer(A, box, io) {
     ui.markWrong = () => ins.forEach((i, k) => { i.classList.remove("wrong"); if (parseNum(i.value) !== A.value[k]) { void i.offsetWidth; i.classList.add("wrong"); } });
     ui.showCorrect = () => { ins.forEach((i, k) => { i.value = A.value[k]; i.classList.remove("wrong"); i.classList.add("right"); }); };
     io.focus?.(ins[0]);
+  } else if (A.kind === "table") {
+    // X-es táblázat, mint a felvételi lapon: soronként egy X, másik oszlopra koppintva áthelyeződik
+    const t = el("table", "xtable"), head = el("thead"), hr = el("tr"), body = el("tbody"), sel = A.rows.map(() => null), cells = [];
+    hr.append(el("th", "", "Állítás"), ...A.options.map(o => el("th", "", esc(o)))); head.append(hr);
+    const draw = r => cells[r].forEach((b, c) => { const on = sel[r] === c; b.textContent = on ? "✕" : ""; b.setAttribute("aria-pressed", String(on)); b.classList.remove("wrong"); });
+    A.rows.forEach((html, r) => {
+      const tr = el("tr"); tr.append(el("th", "", html));
+      cells.push(A.options.map((o, c) => {
+        const td = el("td"), b = btn("xcell", "", () => { if (!io.answering()) return; sel[r] = sel[r] === c ? null : c; draw(r); });
+        b.setAttribute("aria-label", `${r + 1}. sor: ${o}`); b.setAttribute("aria-pressed", "false");
+        td.append(b); tr.append(td); return b;
+      }));
+      body.append(tr);
+    });
+    t.append(head, body); box.append(t);
+    const lock = () => cells.flat().forEach(b => { b.disabled = true; });
+    ui.read = () => (sel.includes(null) ? null : sel.slice()); ui.empty = "Minden sorba tegyél egy X-et!";
+    // csak a hibás sorok X-e lesz piros
+    ui.markWrong = () => sel.forEach((c, r) => { if (c !== null && c !== A.value[r]) { const b = cells[r][c]; b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong"); } });
+    ui.lock = lock;
+    ui.markRight = () => { lock(); sel.forEach((c, r) => cells[r][c].classList.add("right")); };
+    ui.showCorrect = () => { lock(); A.value.forEach((c, r) => { sel[r] = c; draw(r); cells[r][c].classList.add("right"); }); };
   } else if (A.kind === "pick") {
     const o = el("div", "opts"); let sel = [];
     A.options.forEach((txt, k) => { const b = btn("opt", esc(txt), () => { if (!io.answering()) return; b.classList.toggle("sel"); sel = b.classList.contains("sel") ? [...sel, k] : sel.filter(x => x !== k); }); o.append(b); });

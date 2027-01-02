@@ -12,7 +12,7 @@ import { makeRng } from "../core/rng.js";
 import { el, escHtml } from "../core/dom.js";
 
 const speechText = html => plain(String(html).replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<table[\s\S]*?<\/table>/g, " "))
-  .replace(/·/g, " szorozva ").replace(/ : /g, " osztva ").replace(/−/g, " mínusz ").replace(/→/g, ", ").replace(/≥/g, " nagyobb vagy egyenlő ").replace(/&lt;|</g, " kisebb ");
+  .replace(/·/g, " szorozva ").replace(/ : /g, " osztva ").replace(/−/g, " mínusz ").replace(/→/g, ", ").replace(/≥/g, " nagyobb vagy egyenlő ").replace(/&lt;|</g, " kisebb ").replace(/&gt;/g, " nagyobb, mint ");
 
 export const PACK = {
   contractVersion: 1,
@@ -52,6 +52,7 @@ export const PACK = {
     const seed = item.seed != null ? item.seed : (Math.floor(rng.next() * 2147483646) + 1);
     const t = makeRaw(T, sub, level, makeRng(seed)), S = T.subs.find(s => s.id === sub);
     const A = t.ans, multi = A.kind === "numset" || A.kind === "pick" || A.kind === "combos";
+    const said = A.kind === "table" ? " " + A.rows.map((r, i) => `${i + 1}. ${r}`).join(" ") : ""; // a táblázat állításai a felolvasáshoz és a naplóhoz
     return {
       topic: T.id, sub, level, seed, raw: t,
       // a helyes válasz a felület kimenetének alakjában (a keret tananyag-ellenőrzője ezzel próbálja ki a check-et)
@@ -61,7 +62,8 @@ export const PACK = {
       render: (box, io) => renderAnswer(A, box, io),
       check(v) {
         const r = checkAnswer(A, v);
-        const half = A.kind === "pair" && !r.ok && r.parts && r.parts.some(Boolean) ? `<p>Az egyik szám már jó (${A.units[r.parts.indexOf(true)]}), a másikat nézd meg újra!</p>` : "";
+        const good = A.kind === "table" && !r.ok && r.parts ? r.parts.filter(Boolean).length : 0;
+        const half = A.kind === "table" && !r.ok ? `<p>${good ? `${good} sor már jó. ` : ""}A piros X-eket nézd meg újra!</p>` : A.kind === "pair" && !r.ok && r.parts && r.parts.some(Boolean) ? `<p>Az egyik szám már jó (${A.units[r.parts.indexOf(true)]}), a másikat nézd meg újra!</p>` : "";
         const feedback = half || (multi && !r.ok ? `<p>${r.good ? `${r.good} jót már megtaláltál. ` : ""}${r.missing ? `Még hiányzik ${r.missing}. ` : ""}${r.extra ? `${r.extra} olyan is van köztük, ami nem jó – a felvételin ezért pontlevonás jár!` : ""}</p>` : "");
         return { ok: r.ok, feedback };
       },
@@ -69,7 +71,7 @@ export const PACK = {
       helpSteps: helpSteps(t.steps, A, t.q + " " + (t.viz || ""), T.id + "." + sub, t.help), // a ❓ súgó: a végeredmény nélkül, kitakarva
       why: v => { try { return t.why ? t.why(v) : null; } catch { return null; } },
       answerText: v => answerText(A, v), correctText: correctText(A),
-      speech: t.q, plainQ: speechText(t.q).slice(0, 220),
+      speech: t.q + said, plainQ: speechText(t.q + said).slice(0, said ? 600 : 220),
     };
   },
   // 🩹 Ismétlő kör: az elrontott feladatok pontosan ugyanúgy (a kör hossza a keret beállításából jön)

@@ -23,6 +23,9 @@ for (const T of TYPES) for (const S of T.subs) for (let lvl = 1; lvl <= 3; lvl++
     if (!t.q || !A || !t.steps || !t.steps.length || !t.hint) { fail(key, "hiányzó mező", t); continue; }
     const all = [t.q, t.hint, ...t.steps, t.viz || ""].join(" ");
     if (/undefined|NaN|\[object|Infinity/.test(all)) fail(key, "undefined/NaN a szövegben: " + (all.match(/.{0,40}(undefined|NaN|\[object|Infinity).{0,40}/) || [""])[0], t);
+    // A megadott feltételek (felsorolás) között nem lehet két egyforma
+    const conds = [...t.q.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => plain(m[1]).trim());
+    if (new Set(conds).size !== conds.length) fail(key, "ismétlődő feltétel", t);
     // Névelő-ellenőrzés: "a" magánhangzó előtt, "az" mássalhangzó előtt (szám előtt külön szabály)
     const p = plain(all);
     const m1 = p.match(/(^|[\s(„])a (egy|egyes|ezres|alma|aligátor|elefánt|emlékek|óra|egyesek|ötös)\b/i);
@@ -41,6 +44,10 @@ for (const T of TYPES) for (const S of T.subs) for (let lvl = 1; lvl <= 3; lvl++
     } else if (A.kind === "pair") {
       if (A.value.length !== A.units.length || A.value.some(v => !Number.isInteger(v) || v < 0 || v > 100000)) fail(key, "rossz pair érték: " + A.value, t);
       if (new Set(A.units).size !== A.units.length) fail(key, "ismétlődő egység a pair-ben", t);
+    } else if (A.kind === "table") {
+      if (A.rows.length !== A.value.length || A.value.some(v => !(v >= 0 && v < A.options.length))) fail(key, "rossz táblázat", t);
+      if (new Set(A.rows).size !== A.rows.length) fail(key, "ismétlődő sor a táblázatban", t);
+      if (/undefined|NaN|\[object/.test(A.rows.join(" "))) fail(key, "undefined/NaN a táblázatban", t);
     } else if (A.kind === "numset") {
       if (!A.value.length || new Set(A.value).size !== A.value.length) fail(key, "üres/ismétlődő megoldáshalmaz", t);
     } else if (A.kind === "combos") {
@@ -57,7 +64,7 @@ for (const T of TYPES) for (const S of T.subs) for (let lvl = 1; lvl <= 3; lvl++
     if (!r.ok) fail(key, "a helyes válasz nem megy át az ellenőrzőn", t);
     // A hibaelemző nem dobhat hibát rossz válaszra
     try {
-      const wrong = A.kind === "num" ? A.value + 10 : A.kind === "time" ? A.value + 60 : A.kind === "choice" ? (A.value + 1) % A.options.length : A.kind === "pick" ? [0] : A.kind === "pair" ? [A.value[0] + 10, A.value[1]] : A.kind === "combos" ? [["X", "Y"], A.value[0].split("-")] : [100, 999];
+      const wrong = A.kind === "num" ? A.value + 10 : A.kind === "time" ? A.value + 60 : A.kind === "choice" ? (A.value + 1) % A.options.length : A.kind === "pick" ? [0] : A.kind === "table" ? A.value.map(v => (v + 1) % A.options.length) : A.kind === "pair" ? [A.value[0] + 10, A.value[1]] : A.kind === "combos" ? [["X", "Y"], A.value[0].split("-")] : [100, 999];
       if (t.why) { const w = t.why(wrong); if (w != null && typeof w !== "string") fail(key, "why nem szöveg", t); }
     } catch (e) { fail(key, "why kivétel: " + e.message, t); }
   }
